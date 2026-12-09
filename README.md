@@ -13,7 +13,6 @@ Classes:
   - Helicopter
 - NPC
   - Police
-  - Lucia
-  - Jason
+  - Civilian
 - User
 - Character
