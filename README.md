@@ -1,5 +1,5 @@
 Edgar Novalis Ganahl
-Jonatan Alfaro Cortes
+Jonatan Alfaro Cortez
 
 FILE/CLASS STRUCTURE
 
