@@ -6,8 +6,7 @@ FILE/CLASS STRUCTURE
 Classes:
 - Map
 - Environment
-  - Water
-  - Block
+  - Block (water in the constructor)
 - Vehicle
   - Car
   - Helicopter
