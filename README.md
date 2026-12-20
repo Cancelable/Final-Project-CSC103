@@ -33,3 +33,15 @@ Vehicle
 - cars
 
 there might be problems running this on mac so im going to look into that for the next push
+
+Forgot to put this before and I also forgot to push my CmakeLists.Txt but to run it you need:
+
+Windows:
+cmake -B cmake-build -G "MinGW Makefiles" (once)
+cmake --build cmake-build
+cmake-build/main.exe
+
+Mac / Linux:
+cmake -B cmake-build "MinGW Makefiles" (once)
+cmake --build cmake-build
+cmake-build/main.exe
