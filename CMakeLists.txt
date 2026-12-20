@@ -24,9 +24,14 @@ add_executable(main
     Job.cpp
     JobManager.cpp
     Map.cpp
+    Models.cpp
     NPC.cpp
     Path.cpp
     User.cpp
     Vehicle.cpp
 )
 target_link_libraries(main PRIVATE raylib)
+
+# Copy 3D models to the game folder so they load properly
+add_custom_command(TARGET main POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:main>/assets)

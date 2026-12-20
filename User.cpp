@@ -40,39 +40,35 @@ void User::update(float dt , Map & map) {
         else exitVehicle(map);
     }
 
-    // Update items and player movement
     updateItems(dt);
-    if (state == PlayerState::OnFoot) updateOnFoot(dt, map);
+    if (state==PlayerState::OnFoot) updateOnFoot(dt , map);
     else updateDriving();
 }
 
 void User::updateItems(float dt) {
-    // Number keys select an inventory slot
+    // Number keys select a slot
     for (int i = 0; i < Inventory::SLOTS; i++) {
         if (IsKeyPressed(KEY_ONE + i)) inventory.select(i);
     }
 
-    // Update item timers
+    // Count down item timers
     if (energyTimer > 0.0f) energyTimer -= dt;
     if (shootCooldown > 0.0f) shootCooldown -= dt;
 
-    // Only use items while on foot and clicking
     if (state != PlayerState::OnFoot || !IsCursorHidden() || !IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) return;
 
-    // Use the selected item
+    // Left click uses the selected item
     switch (inventory.getSelectedType()) {
         case ItemType::Pistol:
             if (shootCooldown <= 0.0f) {
-                shotRequested = true; // Shot is aimed using the camera
-                shootCooldown = 0.3f; // Delay between shots
+                shotRequested = true; // main.cpp aims the shot using the camera
+                shootCooldown = 0.3f;
             }
             break;
-
         case ItemType::EnergyDrink:
             inventory.remove(ItemType::EnergyDrink, 1);
-            energyTimer = 10.0f; // Faster sprinting for 10 seconds
+            energyTimer = 10.0f; // Ten seconds of faster sprinting
             break;
-
         default:
             break;
     }
@@ -184,6 +180,8 @@ void User::updateOnFoot(float dt , const Map & map) {
     if (hitCeiling && velocity.y > 0.0f) velocity.y = 0.0f;
     if (blockedX) velocity.x = 0.0f; // Walls stop movement in that direction
     if (blockedZ) velocity.z = 0.0f;
+
+    updateAnimation(dt, Vector2Length(Vector2{ velocity.x, velocity.z })); // Animate based on horizontal speed
 }
 
 void User::setMoveState(MoveState newState, const Map& map) {
@@ -255,11 +253,10 @@ void User::exitVehicle(const Map & map) {
 }
 
 void User::draw() const {
-    // Only draw the player when on foot
     if (state != PlayerState::OnFoot) return;
     Character::draw();
 
-    // Draw the selected item in the player's hand
+    // Draw the selected item in the hand
     Vector3 hand = getMuzzlePosition();
     switch (inventory.getSelectedType()) {
         case ItemType::Pistol: DrawCube(hand, 0.15f, 0.18f, 0.15f, BLACK); break;
@@ -270,7 +267,6 @@ void User::draw() const {
     }
 }
 
-// Get the position of the item in the player's hand
 Vector3 User::getMuzzlePosition() const {
     // Right side of the body, at chest height
     Vector3 right = forwardFromHeading(heading - PI / 2.0f);
@@ -280,24 +276,21 @@ Vector3 User::getMuzzlePosition() const {
     return p;
 }
 
-// Check if the player requested a shot
 bool User::consumeShotRequest() {
     bool requested = shotRequested;
-    shotRequested = false; // Reset after checking
+    shotRequested = false;
     return requested;
 }
 
-// Move the player to a new position
 void User::teleport(Vector3 newPosition, float yaw) {
     position = newPosition;
-    velocity = { 0.0f, 0.0f, 0.0f }; // Stop movement
+    velocity = { 0.0f, 0.0f, 0.0f };
     lookYaw = yaw;
     heading = yaw;
     moveState = MoveState::Standing;
     height = standHeight;
 }
 
-// Get the player's inventory
 Inventory& User::getInventory() {
     return inventory;
 }
@@ -306,54 +299,44 @@ const Inventory& User::getInventory() const {
     return inventory;
 }
 
-// Get the player's money
 int User::getMoney() const {
     return money;
 }
 
-// Add money to the player
 void User::addMoney(int amount) {
     money += amount;
 }
 
-// Spend money if the player has enough
 bool User::spendMoney(int amount) {
     if (money < amount) return false;
     money -= amount;
     return true;
 }
 
-// Get the remaining energy drink time
 float User::getEnergyTimer() const {
     return energyTimer;
 }
 
-// Get the current player state
 PlayerState User::getState() const {
     return state;
 }
 
-// Get the player's movement state
 MoveState User::getMoveState() const {
     return moveState;
 }
 
-// Get the vehicle the player is using
 Vehicle *  User::getVehicle() const {
     return currentVehicle;
 }
 
-// Get the player's health
 int User::getHealth() const {
     return health;
 }
 
-// Get the player's horizontal look angle
 float User::getLookYaw() const {
     return lookYaw;
 }
 
-// Get the player's vertical look angle
 float User::getLookPitch() const {
     return lookPitch;
 }

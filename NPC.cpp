@@ -14,8 +14,14 @@ NPC::NPC(Vector3 position , Color color , std::string name ,
       talking(false) {}
 
 void NPC::update(float dt , const Map & map) {
-    if (talking || target==nullptr) return;
+   // NPC stops walking when talking
+bool walking = !talking && target != nullptr;
+updateAnimation(dt, walking ? walkSpeed : 0.0f);
 
+// Don't move if not walking
+if (!walking) {
+    return;
+}
     // 3d vector to the waypoint from user position
     Vector3 toTarget = Vector3Subtract(target->point , position);
     toTarget.y = 0.0f;
@@ -47,23 +53,20 @@ void NPC::setTalking(bool isTalking) {
     talking = isTalking;
 }
 
-// Set the NPC's offer and dialogue
 void NPC::setOffer(OfferType type, std::string pitch) {
     offer = type;
+    // Store the offer and its line
     offerPitch = pitch;
 }
 
-// Check if the NPC has an offer
 bool NPC::hasOffer() const {
     return (offer != OfferType::None);
 }
 
-// Return the NPC's offer type
 OfferType NPC::getOffer() const {
     return offer;
 }
 
-// Return the offer dialogue
 const std::string& NPC::getOfferPitch() const {
     return offerPitch;
 }

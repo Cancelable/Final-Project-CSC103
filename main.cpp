@@ -6,6 +6,7 @@
 #include "Hud.h"
 #include "JobManager.h"
 #include "Map.h"
+#include "Models.h"
 #include "User.h"
 
 int main() {
@@ -13,82 +14,70 @@ int main() {
     SetTargetFPS(60);
     DisableCursor(); // Lock the mouse for camera control
 
+    // Find assets/ next to the executable
+    ChangeDirectory(GetApplicationDirectory());
+
     // ik we didnt see ts in class but its for scoping
-        // Scope to keep game objects inside this block
     {
-        // Initialize the map and player
+        // Created first so it is destroyed last
+        ModelLibrary models;
+        models.loadAll();
+
         Map map;
         map.loadCity();
+        map.applyModels(models); // Give NPCs and cars their models
         User player(map.getPlayerStart());
         player.teleport(map.getPlayerStart(), map.getPlayerStartYaw());
-
-        // Initialize game managers
+        player.setLook(models.getPerson(0), WHITE);
         CameraController cameraController;
         DialogueManager dialogue;
         JobManager jobs;
         Hud hud;
 
-        // Main game loop
         while (!WindowShouldClose()) {
-            // Keep movement speed independent of FPS
+            // so later when fps differs speed will be based on time not fps
             float dt = GetFrameTime();
-            if (dt > 0.05f) {dt = 0.05f;} // Limit large frame times
+            if (dt > 0.05f) {dt = 0.05f;}
 
-            // Update player movement
-            player.update(dt, map);
+            // update stuff
+            player.update(dt , map);
 
             // Shooting uses the camera aim ray
             if (player.consumeShotRequest()) {
                 Vector3 hitPoint;
                 bool hitTarget = map.shoot(cameraController.getAimRay(), 150.0f, &hitPoint);
-
-                // Draw the bullet trail
                 map.addTracer(player.getMuzzlePosition(), hitPoint);
-
-                // Notify the job manager if a target was hit
                 if (hitTarget) jobs.onTargetHit(player);
-            }
+            } // 
 
-            // Update the map and active jobs
             map.update(dt, player.getPosition());
             jobs.update(dt, player);
 
-            // Only allow E interactions while on foot
+            // The E key goes to 1. job action, then 2. talking, then 3. doors
             bool onFoot = (player.getState() == PlayerState::OnFoot);
             bool interact = onFoot && IsKeyPressed(KEY_E);
-
-            // Job interactions have first priority
             std::string prompt = jobs.getInteractPrompt(player);
             if (!prompt.empty() && interact) {
                 jobs.interact(player);
                 interact = false;
             }
 
-            // Talking to NPCs has second priority
             if (dialogue.update(player, map, jobs, interact)) interact = false;
             if (prompt.empty()) prompt = dialogue.getPrompt();
 
-            // Check for nearby doors if no other prompt is active
             if (onFoot && prompt.empty()) {
+                // Portal doors
                 int doorIndex = map.findNearestDoor(player.getPosition(), 2.5f, DoorKind::Portal);
-
-                // Show the door prompt if a door is found
                 if (doorIndex != -1) {
                     const Door& door = map.getDoor(doorIndex);
                     prompt = "Press E: " + door.label;
-
-                    // Teleport the player through the door
                     if (interact) player.teleport(door.destination, door.destinationYaw);
                 }
             }
 
-            // Press J to quit the current job
+            // Other keys
             if (IsKeyPressed(KEY_J)) jobs.quitJob(player);
-
-            // Press H to show or hide the help menu
             if (IsKeyPressed(KEY_H)) hud.toggleHelp();
-
-
             // Tab frees the mouse; clicking locks it again
             if (IsKeyPressed(KEY_TAB)) {
                 if (IsCursorHidden()) EnableCursor();
@@ -105,7 +94,7 @@ int main() {
             BeginMode3D(cameraController.getCamera());
             map.draw();
             player.draw();
-            jobs.drawWorld(player.getPosition()); // see-through, so drawn last
+            jobs.drawWorld(player.getPosition()); // seethrough, so drawn last
             EndMode3D();
 
             // hud

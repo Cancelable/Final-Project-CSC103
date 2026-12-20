@@ -5,6 +5,7 @@
 #include "Path.h"
 
 class Map;
+struct CarModel;
 
 struct DriveInput {
     float throttle = 0.0f;
@@ -28,8 +29,11 @@ class Vehicle {
         float getHeading() const;
         float getSpeed() const;
         BoundingBox getBoundingBox() const;
+// Use a 3D model instead of boxes
+void setLook(const CarModel* model);
 
-    private:
+private:
+    const CarModel* look = nullptr; // Car model from ModelLibrary
         DriveInput computeAIInput(const Map& map); // Traffic driver
 
         Vector3 position;

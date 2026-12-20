@@ -70,8 +70,7 @@ void RangeChallengeJob::update(float dt, User& user, JobManager& jobs) {
     timeLeft -= dt;
     if (timeLeft <= 0.0f) {
         finished = true;
-        jobs.showMessage("Time's up! " + std::to_string(hits) + "/" + std::to_string(targetsNeeded) +
-                         ". Talk to Sgt. Reyes to try again.");
+        jobs.showMessage("Time's up! " + std::to_string(hits) + "/" + std::to_string(targetsNeeded) + ". Talk to Sgt. Reyes to try again.");
     }
 }
 

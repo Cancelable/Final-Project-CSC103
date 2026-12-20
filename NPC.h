@@ -20,15 +20,15 @@ class NPC : public Character {
         std::string getNextLine(); // cycles through this NPC's lines
         void setTalking(bool talking); // NPCs stop walking while you talk to them
 
-               // NPC job or item offers
+        // Job or item this NPC offers (None = just talks)
         void setOffer(OfferType type, std::string pitch);
-        bool hasOffer() const; // Check if NPC has an offer
-        OfferType getOffer() const; // Get the offer type
-        const std::string& getOfferPitch() const; // Get the offer dialogue
+        bool hasOffer() const;
+        OfferType getOffer() const;
+        const std::string& getOfferPitch() const;
 
     private:
-        OfferType offer = OfferType::None; // Current NPC offer
-        std::string offerPitch; // Dialogue for the offer
+        OfferType offer = OfferType::None; // What the NPC offers
+        std::string offerPitch; // What the NPC says when offering it
         std::string name;
         std::vector<std::string> lines;
         size_t lineIndex;

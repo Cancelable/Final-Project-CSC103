@@ -25,18 +25,17 @@ class User : public Character {
         float getLookYaw() const; // Camera direction, left and right
         float getLookPitch() const; // Camera tilt. Positive looks down
 
-         // Inventory and money functions
+        // Inventory and money
         Inventory& getInventory();
         const Inventory& getInventory() const;
-        int getMoney() const; // Get current money
+        int getMoney() const;
         void addMoney(int amount);
-        bool spendMoney(int amount); // False if not enough money
-        float getEnergyTimer() const; // Time left for speed boost
+        bool spendMoney(int amount); // False if the player cannot afford it
+        float getEnergyTimer() const; // Seconds of energy drink boost left
 
-        // Shooting and player position
-        bool consumeShotRequest(); // Check if player fired
-        Vector3 getMuzzlePosition() const; // Position of held items and shots
-        void teleport(Vector3 newPosition, float yaw); // Move player through doors
+        bool consumeShotRequest(); // True once per pistol click
+        Vector3 getMuzzlePosition() const; // Where shots and held items appear
+        void teleport(Vector3 newPosition, float yaw); // Used by portal doors
 
     private:
         void updateLook(); // Mouse look
@@ -73,13 +72,13 @@ class User : public Character {
         float crouchHeight;
         float slideHeight;
 
-           // Inventory, money and item timers
+              // Items, money + timers
         Inventory inventory; // Player's items
-        int money; // Current money
-        float energyTimer; // Time left for speed boost
-        float shootCooldown; // Delay between shots
-        bool shotRequested; // Check if player wants to shoot
-        bool waitForCrouchRelease; // Prevent crouching right after a slide
+        int money; // Current cash
+        float energyTimer; // Speed boost time left
+        float shootCooldown; // Time btwn shots
+        bool shotRequested; // If player fired
+        bool waitForCrouchRelease; // Avoid crouching right after slide
 };
 
 #endif // USER_H

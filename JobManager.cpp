@@ -31,7 +31,7 @@ std::string JobManager::acceptOffer(OfferType offer, User& user, const Map& map)
         showMessage("GO! Hit 10 targets!");
         return "Hit 10 targets in 30 seconds and the $50 is yours. Click to shoot. Go!";
     }
-    return "...";
+    return "..."; // 
 }
 
 std::string JobManager::startDelivery(OfferType offer, User& user, const Map& map) {
@@ -102,7 +102,7 @@ void JobManager::drawWorld(Vector3 playerPosition) const {
     if (!getWaypoint(&point)) return;
     // Hide the beam when close
     if (Vector3Distance(point, playerPosition) < 6.0f) return;
-    // Tall seethrough beam and ground ring
+    // Tall see through beam and ground ring
     DrawCylinder(point, 0.6f, 0.6f, 60.0f, 10, Fade(YELLOW, 0.35f));
     DrawCylinderWires(point, 1.5f, 1.5f, 0.1f, 16, GOLD);
 }

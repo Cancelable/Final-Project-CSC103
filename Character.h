@@ -4,6 +4,7 @@
 #include "raylib.h"
 
 class Map;
+struct CharacterModel;
 
 class Character {
     public:
@@ -18,10 +19,17 @@ class Character {
         float getHeading() const;
         void setHeading(float newHeading);
         float getHeight() const;// diff when crouching
+        Color getColor() const;
         bool isGrounded() const; // True when standing on something
         BoundingBox getBoundingBox() const;
 
-    protected:
+     // Use a 3D model instead of basic shapes
+void setLook(const CharacterModel* model, Color tint);
+
+protected:
+    // Picks ur anim based on how fast ur moving
+    void updateAnimation(float dt, float horizontalSpeed);
+
         // Moves on each axis separately and stops at walls
         void moveWithCollision(Vector3 delta , const Map & map);
 
@@ -39,6 +47,12 @@ class Character {
         bool hitCeiling; // Hit something while moving up
         bool blockedX; // A wall stopped X movement
         bool blockedZ; // A wall stopped Z movement
-};
 
+        
+ // Character looks + anims
+const CharacterModel* look = nullptr; // Model ur using
+Color tint = WHITE; // Model color
+int animIndex = -1; // Anim ur on
+float animFrame = 0.0f; // Frame ur at
+};
 #endif // CHARACTER_H

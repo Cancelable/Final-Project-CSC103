@@ -4,12 +4,10 @@
 #include <cmath>
 #include "raylib.h"
 
-// Types of blocks in the map
 // Decor blocks are visual only and have no collision
 enum class BlockType { Solid, Water, Decor };
 
-// Types of offers an NPC can give the player
-// None means the NPC has no offer
+// Things an NPC can offer the player
 enum class OfferType { None, PizzaJob, PackageJob, RangeChallenge, BuyEnergyDrink };
 
 enum class PlayerState { OnFoot , Driving };

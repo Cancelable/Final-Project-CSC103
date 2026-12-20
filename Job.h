@@ -18,8 +18,7 @@ public:
     virtual void update(float dt, User& user, JobManager& jobs) { (void)dt; (void)user; (void)jobs; }
     virtual std::string getObjective() const = 0; // Required in every job
     virtual bool isFinished() const = 0;
-
-
+    // optional waypoint
     virtual bool getWaypoint(Vector3* out) const { (void)out; return false; }
     // Optional E action at the right spot
     virtual std::string getInteractPrompt(const User& user) const { (void)user; return ""; }
@@ -50,7 +49,7 @@ private:
     std::vector<Stop> stops;
     size_t current = 0;
     int payPerStop;
-    bool tips; // Faster delivery, bigger tip
+    bool tips;
     float timeOnStop = 0; // Time since the last delivery
     int totalEarned = 0;
 };
