@@ -1,20 +1,24 @@
 #ifndef BLOCK_H
 #define BLOCK_H
 
-using namespace std;
-
+#include "raylib.h"
+#include "Globals.h"
 
 class Block {
+    public:
+        // 0 ,0 is middle btw (putting this so u can see)
+        Block(Vector3 center , Vector3 size , BlockType type , Color color);
+
+        BoundingBox getBoundingBox() const;
+        BlockType getType() const;
+        bool isSolid() const;
+        void draw() const;
 
     private:
-    vector <float> position[3]; // x, y, z coordinates
-    vector<float> size[3]; // width, height, depth
-    int type;
-
-    public:
-    
-
+        Vector3 center;
+        Vector3 size;
+        BlockType type;
+        Color color;
 };
 
-
-#endif BLOCK_H
+#endif // BLOCK_H

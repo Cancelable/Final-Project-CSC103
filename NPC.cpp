@@ -1,33 +1,51 @@
-#include <stdlib.h>
-#include <iostream> // Include standard library headers
-#include <cmath>
-#include <string>
-#include "Block.h"
-#include "Character.h"
-#include "Environment.h"
-#include "Map.h"
 #include "NPC.h"
-#include "User.h"
-#include "Vehicle.h"
-#include "raylib.h"
-#include "raymath.h" // Needed for Vector2Distance and Vector2MoveTowards
+#include "Globals.h"
+#include "Map.h"
+#include "raymath.h"
 
 
-
-class NPC {
-
-public:
-float speed;
-    float radius;
-    Color color;
-    const char* dialogue;
-
-
-
+NPC::NPC(Vector3 position , Color color , std::string name ,
+         std::vector<std::string> lines , const Path *  path) : Character(position , color),
+      name(name) ,
+      lines(lines) ,
+      lineIndex(0) ,
+      path(path) ,
+      target(path ? path->getStart() : nullptr) ,
+      walkSpeed(2.5f) ,
+      talking(false) {}
 
 
+void NPC::update(float dt , const Map & map) {
+    if (talking || target==nullptr) return;
+
+    // 3d vector to the waypoint from user position
+    Vector3 toTarget = Vector3Subtract(target->point , position);
+    toTarget.y = 0.0f;
+    float distance = Vector3Length(toTarget);
+    // move on from discovered waypoints
+    if (distance<0.5f) {
+        target = target->next;
+        return;
+    }
+    heading = atan2f(toTarget.x , toTarget.z);
+    Vector3 step = Vector3Scale(Vector3Normalize(toTarget) , walkSpeed *  dt);
+    moveWithCollision(step , map);
+}
 
 
-    
+const std::string & NPC::getName() const {
+    return name;
+}
 
+
+std::string NPC::getNextLine() {
+    if (lines.empty()) return "...";
+    std::string line = lines[lineIndex];
+    lineIndex = (lineIndex + 1) % lines.size();
+    return line;
+}
+
+
+void NPC::setTalking(bool isTalking) {
+    talking = isTalking;
 }
