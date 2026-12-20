@@ -2,7 +2,7 @@
 #include "Globals.h"
 #include "Map.h"
 #include "raymath.h"
-#include "rlgl.h"  // ships with raylib; used to draw a rotated cube
+#include "rlgl.h" // ships with raylib; used to draw a rotated cube
 #include <cmath>
 
 Vehicle::Vehicle(Vector3 position , float heading , Color color , const Path *  aiPath)
@@ -19,7 +19,8 @@ Vehicle::Vehicle(Vector3 position , float heading , Color color , const Path *  
       acceleration(14.0f) ,
       brakeStrength(30.0f) ,
       drag(0.6f) ,
-      turnRate(2.2f) {}
+      turnRate(2.2f),
+      arcadeReverseSteering(true) {}
 
 void Vehicle::update(float dt , const Map & map) {
     if (!playerControlled) input = computeAIInput();
@@ -33,8 +34,13 @@ void Vehicle::update(float dt , const Map & map) {
         else speed -= (speed > 0 ? slow : -slow);
     }
     speed = Clamp(speed , -maxReverseSpeed , maxSpeed);
+
+    // Steering depends on speed: no turning while stopped
     float speedFactor = Clamp(speed / (maxSpeed *  0.4f) , -1.0f , 1.0f);
+    // Arcade style: A always turns the nose left, even in reverse
+    if (arcadeReverseSteering) speedFactor = fabsf(speedFactor);
     heading = wrapAngle(heading + input.steer *  turnRate *  speedFactor *  dt);
+
     Vector3 oldPosition = position;
     position = Vector3Add(position , Vector3Scale(forwardFromHeading(heading) , speed *  dt));
     if (map.collidesWithSolid(getBoundingBox())) {
@@ -59,12 +65,14 @@ void Vehicle::draw() const {
     rlPushMatrix();
     rlTranslatef(position.x , position.y , position.z);
     rlRotatef(heading *  RAD2DEG , 0.0f , 1.0f , 0.0f);
+
     // body
     DrawCube({ 0.0f , size.y / 2.0f , 0.0f } , size.x , size.y , size.z , color);
     // cabin
     DrawCube({ 0.0f , size.y + 0.3f , -0.3f } , size.x *  0.85f , 0.6f , size.z *  0.5f , DARKGRAY);
     // headlights (front)
     DrawCube({ 0.0f , size.y / 2.0f , size.z / 2.0f } , size.x *  0.8f , 0.3f , 0.05f , YELLOW);
+
     rlPopMatrix();
 }
 

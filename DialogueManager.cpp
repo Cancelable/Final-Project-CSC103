@@ -14,10 +14,10 @@ void DialogueManager::update(const User & user , Map & map) {
     }
 
     NPC *  nearby = map.findNearestNPC(user.getPosition() , INTERACT_RANGE);
-    showPrompt = (nearby != nullptr & &speaker==nullptr);
+    showPrompt = (nearby != nullptr && speaker==nullptr);
 
-    if (IsKeyPressed(KEY_E) & &nearby!=nullptr) {
-        if (speaker != nullptr & &speaker != nearby) speaker->setTalking(false);
+    if (IsKeyPressed(KEY_E) && nearby!=nullptr) {
+        if (speaker != nullptr && speaker != nearby) speaker->setTalking(false);
         speaker = nearby;
         speaker->setTalking(true);
         speakerName = speaker->getName();
@@ -25,7 +25,7 @@ void DialogueManager::update(const User & user , Map & map) {
     }
 
     // if ur far enough get rid of the dialogue
-    if ((speaker != nullptr) & &(Vector3Distance(user.getPosition() , speaker->getPosition()) > INTERACT_RANGE *  2.0f)) {
+    if ((speaker != nullptr) && (Vector3Distance(user.getPosition() , speaker->getPosition()) > INTERACT_RANGE *  2.0f)) {
         close();
     }
 

@@ -14,7 +14,7 @@ const int SCREEN_HEIGHT = 720;
 const float INTERACT_RANGE = 3.0f;
 const float ENTER_CAR_RANGE = 4.0f;
 
-inline float wrapAngle(float a) { /* in radians * /
+inline float wrapAngle(float a) { /* in radians */
     while (a > PI) a -= 2.0f *  PI;
     while (a < -PI) a += 2.0f *  PI;
     return a;

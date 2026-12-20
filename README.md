@@ -32,16 +32,25 @@ User
 Vehicle
 - cars
 
-there might be problems running this on mac so im going to look into that for the next push
-
-Forgot to put this before and I also forgot to push my CmakeLists.Txt but to run it you need:
-
 Windows:
 cmake -B cmake-build -G "MinGW Makefiles" (once)
 cmake --build cmake-build
 cmake-build/main.exe
 
 Mac / Linux:
-cmake -B cmake-build "MinGW Makefiles" (once)
+cmake -B cmake-build (once)
 cmake --build cmake-build
-cmake-build/main.exe
+./cmake-build/main
+```
+
+Controls:
+
+- mouse to look around
+- WASD to move (A/D strafe now instead of turning)
+- SHIFT to sprint
+- SPACE to jump (hold it to keep jumping)
+- CTRL or C to crouch (slide if ur sprinting)
+- E to talk to npcs
+- F to get in/out of cars
+- TAB frees the mouse , click to lock it again
+- driving: W/S gas and reverse , A/D steer , SPACE brake (reversing with A goes back and to the right like in games)

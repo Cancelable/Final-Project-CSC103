@@ -16,15 +16,19 @@ class Map {
         void draw() const;
 
         bool collidesWithSolid(BoundingBox box) const;
+        // Also returns the box that was hit
+        bool findSolidCollision(BoundingBox box, BoundingBox* hit) const;
         bool isInWater(BoundingBox box) const;
-        Vehicle * findNearestVehicle(Vector3 from , float maxDistance);
-        NPC * findNearestNPC(Vector3 from , float maxDistance);
+        // Lookups
+        Vehicle *  findNearestVehicle(Vector3 from , float maxDistance);
+        NPC *  findNearestNPC(Vector3 from , float maxDistance);
 
     private:
-        Path * addPath(); // ts is empty
+        Path *  addPath(); // ts is empty
 
         std::vector<Block> blocks;
 
+        // unique_ptr keeps addresses stable when the vectors grow
         std::vector<std::unique_ptr<Path>> paths;
         std::vector<std::unique_ptr<NPC>> npcs;
         std::vector<std::unique_ptr<Vehicle>> vehicles;

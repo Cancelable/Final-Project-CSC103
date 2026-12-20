@@ -13,8 +13,10 @@ class CameraController {
 
     private:
         Camera3D camera;
-        // this is unecessary and im thinking of removing it later (smoothedYaw)
         float smoothedYaw;
+        float distance;
+        float shoulderOffset;
+        float pivotHeight;
 };
 
 #endif // CAMERACONTROLLER_H

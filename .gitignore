@@ -1,0 +1,4 @@
+build/
+game
+game.exe
+cmake-build/

@@ -6,14 +6,11 @@
 
 class Map;
 
-
 struct DriveInput {
     float throttle = 0.0f;
     float steer = 0.0f; // positive is lefter
     bool brake = false;
 };
-
-
 
 class Vehicle {
     public:
@@ -52,6 +49,7 @@ class Vehicle {
         float brakeStrength;
         float drag;
         float turnRate;
+        bool arcadeReverseSteering; // True: A backs up to the right
 };
 
 #endif // VEHICLE_H
