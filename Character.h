@@ -17,7 +17,7 @@ class Character {
         void setPosition(Vector3 newPosition);
         float getHeading() const;
         void setHeading(float newHeading);
-        float getHeight() const;// 
+        float getHeight() const;// diff when crouching
         bool isGrounded() const; // True when standing on something
         BoundingBox getBoundingBox() const;
 

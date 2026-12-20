@@ -26,7 +26,12 @@ User::User(
       slideFriction(6.0f),
       standHeight(1.8f),
       crouchHeight(1.1f),
-      slideHeight(0.8f) {}
+      slideHeight(0.8f),
+      money(0),
+      energyTimer(0.0f),
+      shootCooldown(0.0f),
+      shotRequested(false),
+      waitForCrouchRelease(false) {}
 
 void User::update(float dt , Map & map) {
     // f to hop in
@@ -35,8 +40,42 @@ void User::update(float dt , Map & map) {
         else exitVehicle(map);
     }
 
-    if (state==PlayerState::OnFoot) updateOnFoot(dt , map);
+    // Update items and player movement
+    updateItems(dt);
+    if (state == PlayerState::OnFoot) updateOnFoot(dt, map);
     else updateDriving();
+}
+
+void User::updateItems(float dt) {
+    // Number keys select an inventory slot
+    for (int i = 0; i < Inventory::SLOTS; i++) {
+        if (IsKeyPressed(KEY_ONE + i)) inventory.select(i);
+    }
+
+    // Update item timers
+    if (energyTimer > 0.0f) energyTimer -= dt;
+    if (shootCooldown > 0.0f) shootCooldown -= dt;
+
+    // Only use items while on foot and clicking
+    if (state != PlayerState::OnFoot || !IsCursorHidden() || !IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) return;
+
+    // Use the selected item
+    switch (inventory.getSelectedType()) {
+        case ItemType::Pistol:
+            if (shootCooldown <= 0.0f) {
+                shotRequested = true; // Shot is aimed using the camera
+                shootCooldown = 0.3f; // Delay between shots
+            }
+            break;
+
+        case ItemType::EnergyDrink:
+            inventory.remove(ItemType::EnergyDrink, 1);
+            energyTimer = 10.0f; // Faster sprinting for 10 seconds
+            break;
+
+        default:
+            break;
+    }
 }
 
 void User::updateLook() {
@@ -79,6 +118,7 @@ void User::updateOnFoot(float dt , const Map & map) {
     bool crouchHeld = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_C);
     bool crouchPressed = IsKeyPressed(KEY_LEFT_CONTROL) || IsKeyPressed(KEY_C);
     bool inWater = map.isInWater(getBoundingBox());
+    if (!crouchHeld) waitForCrouchRelease = false;
 
     // Horizontal velocity only
     Vector2 flat = { velocity.x, velocity.z };
@@ -86,12 +126,17 @@ void User::updateOnFoot(float dt , const Map & map) {
 
     // Update the movement state
     if (moveState == MoveState::Sliding) {
-        if (!crouchHeld) setMoveState(MoveState::Standing, map);
-        else if (flatSpeed <= crouchSpeed) setMoveState(MoveState::Crouching, map);
+        // A second tap cancels the slide
+        if (crouchPressed) {
+            setMoveState(MoveState::Standing, map);
+            waitForCrouchRelease = true;
+        } else if (flatSpeed <= crouchSpeed + 0.5f) {
+            setMoveState(crouchHeld ? MoveState::Crouching : MoveState::Standing, map);
+        }
     } else if (crouchPressed && grounded && sprintHeld && !inWater && flatSpeed > walkSpeed * 0.8f) {
         setMoveState(MoveState::Sliding, map);
         flat = Vector2Scale(Vector2Normalize(flat), flatSpeed + slideBoost); // Speed boost when a slide starts
-    } else if (crouchHeld && grounded) {
+    } else if (crouchHeld && grounded && !waitForCrouchRelease) {
         setMoveState(MoveState::Crouching, map);
     } else if (!crouchHeld) {
         setMoveState(MoveState::Standing, map);
@@ -110,6 +155,7 @@ void User::updateOnFoot(float dt , const Map & map) {
         float maxSpeed = walkSpeed;
         if (moveState == MoveState::Crouching) maxSpeed = crouchSpeed;
         else if (sprintHeld && IsKeyDown(KEY_W)) maxSpeed = sprintSpeed;
+        if (energyTimer > 0.0f) maxSpeed *= 1.35f; // Energy drink boost
         if (inWater) maxSpeed *= 0.5f; // Water slows you down
 
         Vector2 target = { wish.x * maxSpeed, wish.z * maxSpeed };
@@ -194,7 +240,7 @@ void User::exitVehicle(const Map & map) {
     for (Vector3 side : sides) {
         Vector3 spot = Vector3Add(carPos , Vector3Scale(side , 2.5f));
         position = spot; // spot to get out the car (left for rn)
-        if (!map.collidesWithSolid(getBoundingBox())) {
+        if (!map.collidesForCharacter(getBoundingBox())) {
             heading = carHeading;
             lookYaw = carHeading; // Keep the camera facing the same way
             lookPitch = 0.3f;
@@ -209,29 +255,105 @@ void User::exitVehicle(const Map & map) {
 }
 
 void User::draw() const {
-    if (state==PlayerState::OnFoot) Character::draw();
+    // Only draw the player when on foot
+    if (state != PlayerState::OnFoot) return;
+    Character::draw();
+
+    // Draw the selected item in the player's hand
+    Vector3 hand = getMuzzlePosition();
+    switch (inventory.getSelectedType()) {
+        case ItemType::Pistol: DrawCube(hand, 0.15f, 0.18f, 0.15f, BLACK); break;
+        case ItemType::PizzaBox: DrawCube(hand, 0.6f, 0.1f, 0.6f, BEIGE); break;
+        case ItemType::Package: DrawCube(hand, 0.45f, 0.4f, 0.45f, Color{ 170, 120, 70, 255 }); break;
+        case ItemType::EnergyDrink: DrawCylinder(hand, 0.08f, 0.08f, 0.25f, 8, SKYBLUE); break;
+        default: break;
+    }
 }
 
+// Get the position of the item in the player's hand
+Vector3 User::getMuzzlePosition() const {
+    // Right side of the body, at chest height
+    Vector3 right = forwardFromHeading(heading - PI / 2.0f);
+    Vector3 p = Vector3Add(position, Vector3Scale(forwardFromHeading(heading), 0.45f));
+    p = Vector3Add(p, Vector3Scale(right, 0.35f));
+    p.y += height * 0.6f;
+    return p;
+}
+
+// Check if the player requested a shot
+bool User::consumeShotRequest() {
+    bool requested = shotRequested;
+    shotRequested = false; // Reset after checking
+    return requested;
+}
+
+// Move the player to a new position
+void User::teleport(Vector3 newPosition, float yaw) {
+    position = newPosition;
+    velocity = { 0.0f, 0.0f, 0.0f }; // Stop movement
+    lookYaw = yaw;
+    heading = yaw;
+    moveState = MoveState::Standing;
+    height = standHeight;
+}
+
+// Get the player's inventory
+Inventory& User::getInventory() {
+    return inventory;
+}
+
+const Inventory& User::getInventory() const {
+    return inventory;
+}
+
+// Get the player's money
+int User::getMoney() const {
+    return money;
+}
+
+// Add money to the player
+void User::addMoney(int amount) {
+    money += amount;
+}
+
+// Spend money if the player has enough
+bool User::spendMoney(int amount) {
+    if (money < amount) return false;
+    money -= amount;
+    return true;
+}
+
+// Get the remaining energy drink time
+float User::getEnergyTimer() const {
+    return energyTimer;
+}
+
+// Get the current player state
 PlayerState User::getState() const {
     return state;
 }
 
+// Get the player's movement state
 MoveState User::getMoveState() const {
     return moveState;
 }
 
+// Get the vehicle the player is using
 Vehicle *  User::getVehicle() const {
     return currentVehicle;
 }
 
+// Get the player's health
 int User::getHealth() const {
     return health;
 }
 
+// Get the player's horizontal look angle
 float User::getLookYaw() const {
     return lookYaw;
 }
 
+// Get the player's vertical look angle
 float User::getLookPitch() const {
     return lookPitch;
 }

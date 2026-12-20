@@ -4,12 +4,14 @@
 #include "raylib.h"
 
 class User;
+class Map;
 
 class CameraController {
     public:
         CameraController();
-        void update(const User & user , float dt);
+        void update(const User& user, const Map& map, float dt);
         const Camera3D & getCamera() const;
+        Ray getAimRay() const; // For the crosshair
 
     private:
         Camera3D camera;

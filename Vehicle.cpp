@@ -5,7 +5,7 @@
 #include "rlgl.h" // ships with raylib; used to draw a rotated cube
 #include <cmath>
 
-Vehicle::Vehicle(Vector3 position , float heading , Color color , const Path *  aiPath)
+Vehicle::Vehicle(Vector3 position, float heading, Color color, const Path* aiPath, int startNode)
     : position(position) ,
       heading(heading) ,
       speed(0.0f) ,
@@ -20,10 +20,22 @@ Vehicle::Vehicle(Vector3 position , float heading , Color color , const Path *  
       brakeStrength(30.0f) ,
       drag(0.6f) ,
       turnRate(2.2f),
-      arcadeReverseSteering(true) {}
+      arcadeReverseSteering(true),
+     cruiseSpeed(13.0f) {
+    // Set the car's starting position and direction
+    if (aiPath != nullptr && !aiPath->isEmpty()) {
+        const Path::Node* start = aiPath->getNode(startNode);
+        this->position = start->point;
+        aiTarget = start->next;
+
+        // Calculate direction to the next point
+        Vector3 toNext = Vector3Subtract(aiTarget->point, this->position);
+        this->heading = atan2f(toNext.x, toNext.z);
+    }
+}
 
 void Vehicle::update(float dt , const Map & map) {
-    if (!playerControlled) input = computeAIInput();
+    if (!playerControlled) input = computeAIInput(map);
 
     speed += input.throttle *  acceleration *  dt;
     // slow
@@ -43,24 +55,45 @@ void Vehicle::update(float dt , const Map & map) {
 
     Vector3 oldPosition = position;
     position = Vector3Add(position , Vector3Scale(forwardFromHeading(heading) , speed *  dt));
-    if (map.collidesWithSolid(getBoundingBox())) {
+    if (map.collidesWithSolid(getBoundingBox()) || map.hitsOtherVehicle(getBoundingBox(), this)) {
         position = oldPosition;
         speed = -speed *  0.3f;
     }
 }
 
-DriveInput Vehicle::computeAIInput() {
+DriveInput Vehicle::computeAIInput(const Map& map) {
     DriveInput ai;
     if (aiTarget==nullptr) {
         ai.brake = true;
         return ai;
     }
 
-    // incomplete
-    ai.brake = true;
+     // Move toward the next point on the path
+    Vector3 toTarget = Vector3Subtract(aiTarget->point, position);
+    toTarget.y = 0.0f;
+
+    // Switch to the next point when close to a corner
+    if (Vector3Length(toTarget) < 6.0f) {
+        aiTarget = aiTarget->next;
+        toTarget = Vector3Subtract(aiTarget->point, position);
+        toTarget.y = 0.0f;
+    }
+
+    // Steer toward the next point
+    float desired = atan2f(toTarget.x, toTarget.z);
+    float diff = wrapAngle(desired - heading);
+    ai.steer = Clamp(diff * 2.0f, -1.0f, 1.0f);
+
+    // Slow down when turning or stop if something is ahead
+    float targetSpeed = (fabsf(diff) > 0.3f) ? 7.0f : cruiseSpeed;
+    if (map.isPathBlocked(position, forwardFromHeading(heading), 9.0f, this)) targetSpeed = 0.0f;
+
+    // Accelerate or brake to reach the target speed
+    if (speed < targetSpeed - 0.5f) ai.throttle = 1.0f;
+    else if (speed > targetSpeed + 1.5f || targetSpeed == 0.0f) ai.brake = true;
+
     return ai;
 }
-
 void Vehicle::draw() const {
     rlPushMatrix();
     rlTranslatef(position.x , position.y , position.z);
@@ -89,7 +122,12 @@ BoundingBox Vehicle::getBoundingBox() const {
 
 // getters n setters type
 void Vehicle::setInput(DriveInput newInput) { input = newInput; }
-void Vehicle::setPlayerControlled(bool controlled) { playerControlled = controlled; }
+void Vehicle::setPlayerControlled(bool controlled) {
+    playerControlled = controlled;
+    // A car taken by the player leaves its route
+    if (controlled) aiTarget = nullptr;
+}
+
 bool Vehicle::isPlayerControlled() const { return playerControlled; }
 Vector3 Vehicle::getPosition() const { return position; }
 float Vehicle::getHeading() const { return heading; }

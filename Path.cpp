@@ -32,6 +32,15 @@ const Path::Node *  Path::getStart() const {
     return head;
 }
 
+// Go through the linked list to find a node
+const Path::Node* Path::getNode(int index) const {
+    const Node* node = head;
+
+    // Move to the requested index
+    for (int i = 0; i < index && node != nullptr; i++) node = node->next;
+
+    return node;
+}
 bool Path::isEmpty() const {
     return (head==nullptr);
 }

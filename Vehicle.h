@@ -14,7 +14,8 @@ struct DriveInput {
 
 class Vehicle {
     public:
-        Vehicle(Vector3 position , float heading , Color color , const Path *  aiPath = nullptr);
+        // Traffic cars take a route and a starting point on it
+        Vehicle(Vector3 position, float heading, Color color, const Path* aiPath = nullptr, int startNode = 0);
 
         void update(float dt , const Map & map);
         void draw() const;
@@ -29,7 +30,7 @@ class Vehicle {
         BoundingBox getBoundingBox() const;
 
     private:
-        DriveInput computeAIInput();
+        DriveInput computeAIInput(const Map& map); // Traffic driver
 
         Vector3 position;
         float heading; // radians
@@ -50,6 +51,7 @@ class Vehicle {
         float drag;
         float turnRate;
         bool arcadeReverseSteering; // True: A backs up to the right
+        float cruiseSpeed; // AI speed on straight roads
 };
 
 #endif // VEHICLE_H

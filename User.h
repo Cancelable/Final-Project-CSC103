@@ -3,6 +3,7 @@
 
 #include "Character.h"
 #include "Globals.h"
+#include "Inventory.h"
 
 class Vehicle;
 class Map;
@@ -24,8 +25,22 @@ class User : public Character {
         float getLookYaw() const; // Camera direction, left and right
         float getLookPitch() const; // Camera tilt. Positive looks down
 
+         // Inventory and money functions
+        Inventory& getInventory();
+        const Inventory& getInventory() const;
+        int getMoney() const; // Get current money
+        void addMoney(int amount);
+        bool spendMoney(int amount); // False if not enough money
+        float getEnergyTimer() const; // Time left for speed boost
+
+        // Shooting and player position
+        bool consumeShotRequest(); // Check if player fired
+        Vector3 getMuzzlePosition() const; // Position of held items and shots
+        void teleport(Vector3 newPosition, float yaw); // Move player through doors
+
     private:
         void updateLook(); // Mouse look
+        void updateItems(float dt); // Item keys and item use
         void updateOnFoot(float dt , const Map & map);
         void updateDriving();
         void tryEnterVehicle(Map & map);
@@ -57,6 +72,14 @@ class User : public Character {
         float standHeight;
         float crouchHeight;
         float slideHeight;
+
+           // Inventory, money and item timers
+        Inventory inventory; // Player's items
+        int money; // Current money
+        float energyTimer; // Time left for speed boost
+        float shootCooldown; // Delay between shots
+        bool shotRequested; // Check if player wants to shoot
+        bool waitForCrouchRelease; // Prevent crouching right after a slide
 };
 
 #endif // USER_H

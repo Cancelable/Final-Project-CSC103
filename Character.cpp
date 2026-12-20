@@ -53,12 +53,15 @@ BoundingBox Character::getBoundingBox() const {
 
 // moves when u collide so u dont go inside shi
 void Character::moveWithCollision(Vector3 delta , const Map & map) {
+    // Let the character walk out if something moved into it
+    bool startedInside = map.collidesForCharacter(getBoundingBox());
+
     position.x += delta.x;
-    blockedX = map.collidesWithSolid(getBoundingBox());
+    blockedX = !startedInside && map.collidesForCharacter(getBoundingBox());
     if (blockedX) position.x -= delta.x;
 
     position.z += delta.z;
-    blockedZ = map.collidesWithSolid(getBoundingBox());
+    blockedZ = !startedInside && map.collidesForCharacter(getBoundingBox());
     if (blockedZ) position.z -= delta.z;
 
     // added y so u can jump and land on top of stuff

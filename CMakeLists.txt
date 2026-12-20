@@ -19,6 +19,10 @@ add_executable(main
     CameraController.cpp
     Character.cpp
     DialogueManager.cpp
+    Hud.cpp
+    Inventory.cpp
+    Job.cpp
+    JobManager.cpp
     Map.cpp
     NPC.cpp
     Path.cpp
