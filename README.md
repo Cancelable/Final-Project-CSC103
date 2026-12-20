@@ -33,14 +33,20 @@ Vehicle
 - cars
 
 Windows:
+
 cmake -B cmake-build -G "MinGW Makefiles" (once)
+
 cmake --build cmake-build
+
 cmake-build/main.exe
 
 Mac / Linux:
 cmake -B cmake-build (once)
+
 cmake --build cmake-build
+
 ./cmake-build/main
+
 ```
 
 Controls:
