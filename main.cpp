@@ -10,7 +10,7 @@
 #include "User.h"
 
 int main() {
-    InitWindow(SCREEN_WIDTH , SCREEN_HEIGHT ,"Final Project CSC103");
+    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Final Project CSC103");
     SetTargetFPS(60);
     DisableCursor(); // Lock the mouse for camera control
 
@@ -19,13 +19,12 @@ int main() {
 
     // ik we didnt see ts in class but its for scoping
     {
-        // Created first so it is destroyed last
         ModelLibrary models;
         models.loadAll();
 
         Map map;
         map.loadCity();
-        map.applyModels(models); // Give NPCs and cars their models
+        map.applyModels(models);
         User player(map.getPlayerStart());
         player.teleport(map.getPlayerStart(), map.getPlayerStartYaw());
         player.setLook(models.getPerson(0), WHITE);
@@ -45,15 +44,17 @@ int main() {
             // Shooting uses the camera aim ray
             if (player.consumeShotRequest()) {
                 Vector3 hitPoint;
-                bool hitTarget = map.shoot(cameraController.getAimRay(), 150.0f, &hitPoint);
+                const int pistolDamage = 34; // 3 hits to slime them out
+                ShotResult result = map.shoot(cameraController.getAimRay(), 150.0f, pistolDamage, &hitPoint);
                 map.addTracer(player.getMuzzlePosition(), hitPoint);
-                if (hitTarget) jobs.onTargetHit(player);
-            } // 
+                if (result == ShotResult::HitTarget) jobs.onTargetHit(player);
+            }
 
+            // update
             map.update(dt, player.getPosition());
             jobs.update(dt, player);
 
-            // The E key goes to 1. job action, then 2. talking, then 3. doors
+            // manage certain keys
             bool onFoot = (player.getState() == PlayerState::OnFoot);
             bool interact = onFoot && IsKeyPressed(KEY_E);
             std::string prompt = jobs.getInteractPrompt(player);
@@ -66,7 +67,6 @@ int main() {
             if (prompt.empty()) prompt = dialogue.getPrompt();
 
             if (onFoot && prompt.empty()) {
-                // Portal doors
                 int doorIndex = map.findNearestDoor(player.getPosition(), 2.5f, DoorKind::Portal);
                 if (doorIndex != -1) {
                     const Door& door = map.getDoor(doorIndex);
@@ -74,38 +74,35 @@ int main() {
                     if (interact) player.teleport(door.destination, door.destinationYaw);
                 }
             }
-
-            // Other keys
             if (IsKeyPressed(KEY_J)) jobs.quitJob(player);
             if (IsKeyPressed(KEY_H)) hud.toggleHelp();
-            // Tab frees the mouse; clicking locks it again
+            // tab toggles mouse freeing
             if (IsKeyPressed(KEY_TAB)) {
                 if (IsCursorHidden()) EnableCursor();
                 else DisableCursor();
             }
             if (!IsCursorHidden() && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) DisableCursor();
 
-            cameraController.update(player, map, dt); // Camera runs last
+            cameraController.update(player, map, dt);
 
-            // draw stuff
+            // draw
             BeginDrawing();
             ClearBackground(SKYBLUE);
 
             BeginMode3D(cameraController.getCamera());
             map.draw();
             player.draw();
-            jobs.drawWorld(player.getPosition()); // seethrough, so drawn last
+            jobs.drawWorld(player.getPosition()); // waypoint from job
             EndMode3D();
 
             // hud
             dialogue.draw();
-            hud.draw(player, jobs, cameraController.getCamera(), prompt); // HUD on top
+            hud.draw(player, jobs, cameraController.getCamera(), prompt);
 
             EndDrawing();
         }
     }
 
-    // clean up and end
     CloseWindow();
     return 0;
 }

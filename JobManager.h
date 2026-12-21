@@ -10,10 +10,8 @@
 class User;
 class Map;
 
-// Holds the current job and on-screen messages
 class JobManager {
 public:
-    // Called when the player presses Y. Returns the NPC reply
     std::string acceptOffer(OfferType offer, User& user, const Map& map);
 
     void update(float dt, User& user);
@@ -26,10 +24,10 @@ public:
     void interact(User& user);
     void onTargetHit(User& user);
 
-    void drawWorld(Vector3 playerPosition) const;
+    void drawWorld(Vector3 playerPosition) const; // waypoint beam
 
     void showMessage(const std::string& text, float seconds = 3.0f);
-    const std::string& getMessage() const;
+    const std::string& getMessage() const; // empty when no message is showing
 
 private:
     std::string startDelivery(OfferType offer, User& user, const Map& map);

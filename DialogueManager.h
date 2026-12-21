@@ -9,21 +9,21 @@ class Map;
 class JobManager;
 
 class DialogueManager {
-    public:
+public:
         // Returns true if talking used the E press
-        bool update(User& user, Map& map, JobManager& jobs, bool interactPressed);
+    bool update(User& user, Map& map, JobManager& jobs, bool interactPressed);
         void draw() const;
         const std::string& getPrompt() const; // "Press E to talk" text
 
-    private:
-        void close();
+private:
+    void close();
 
         NPC *  speaker = nullptr; // u only talk to one at once
-        std::string speakerName;
-        std::string currentLine;
-        std::string prompt;
+    std::string speakerName;
+    std::string currentLine;
+    std::string prompt;
         bool offerOpen = false; // Waiting for Y or N
-        bool lastLineWasOffer = false;
+    bool lastLineWasOffer = false;
 };
 
 #endif // DIALOGUEMANAGER_H

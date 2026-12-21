@@ -5,12 +5,12 @@
 #include "Vehicle.h"
 #include "raymath.h"
 
-// Text centered on x
+// Draws text centered on x
 static void drawCentered(const std::string& text, int centerX, int y, int size, Color color) {
     DrawText(text.c_str(), centerX - MeasureText(text.c_str(), size) / 2, y, size, color);
 }
 
-// Text on a dark box
+// Text on a dark background
 static void drawBanner(const std::string& text, int y, int size, Color color) {
     int w = MeasureText(text.c_str(), size) + 24;
     DrawRectangle(SCREEN_WIDTH / 2 - w / 2, y - 6, w, size + 12, Fade(BLACK, 0.6f));
@@ -20,7 +20,7 @@ static void drawBanner(const std::string& text, int y, int size, Color color) {
 void Hud::toggleHelp() { showHelp = !showHelp; }
 
 void Hud::draw(const User& user, const JobManager& jobs, const Camera3D& camera, const std::string& prompt) const {
-    // Top left for stats
+    // top left of screen
     DrawFPS(10, 10);
     DrawText(TextFormat("Health: %d", user.getHealth()), 10, 36, 20, WHITE);
     if (user.getEnergyTimer() > 0.0f) {
@@ -30,11 +30,11 @@ void Hud::draw(const User& user, const JobManager& jobs, const Camera3D& camera,
         DrawText(TextFormat("Speed: %.0f", fabsf(user.getVehicle()->getSpeed())), 10, 84, 20, WHITE);
     }
 
-    // Top right for money
+    // top right
     const char* money = TextFormat("$%d", user.getMoney());
     DrawText(money, SCREEN_WIDTH - MeasureText(money, 32) - 16, 12, 32, Color{ 120, 230, 120, 255 });
 
-    // Top middle for job and messages
+    // top middle
     std::string objective = jobs.getObjective();
     if (!objective.empty()) {
         drawBanner(objective, 16, 22, GOLD);
@@ -44,11 +44,11 @@ void Hud::draw(const User& user, const JobManager& jobs, const Camera3D& camera,
 
     drawWaypoint(jobs, camera);
 
-    // Crosshair and prompt
+    // middle
     if (user.getState() == PlayerState::OnFoot) DrawCircle(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, 3, WHITE);
     if (!prompt.empty()) drawBanner(prompt, SCREEN_HEIGHT - 130, 22, WHITE);
 
-    // Bottom: inventory and help
+    // bottom
     drawInventory(user);
     DrawText("H: controls", 10, SCREEN_HEIGHT - 22, 16, LIGHTGRAY);
     if (showHelp) drawHelp();
@@ -58,7 +58,7 @@ void Hud::drawInventory(const User& user) const {
     const Inventory& inv = user.getInventory();
     const int slotW = 76, slotH = 56, gap = 8;
     int totalW = Inventory::SLOTS * slotW + (Inventory::SLOTS - 1) * gap;
-    int x0 = SCREEN_WIDTH / 2 - totalW / 2; // Centered row of slots
+    int x0 = SCREEN_WIDTH / 2 - totalW / 2;
     int y = SCREEN_HEIGHT - slotH - 16;
 
     for (int i = 0; i < Inventory::SLOTS; i++) {
@@ -70,7 +70,7 @@ void Hud::drawInventory(const User& user) const {
         DrawText(TextFormat("%d", i + 1), x + 5, y + 4, 14, LIGHTGRAY);
 
         const ItemStack& stack = inv.getSlot(i);
-        if (stack.type == ItemType::None) continue; // Empty slot
+        if (stack.type == ItemType::None) continue;
         drawCentered(Inventory::itemName(stack.type), x + slotW / 2, y + 20, 16, WHITE);
         if (Inventory::isStackable(stack.type)) {
             const char* count = TextFormat("x%d", stack.count);
@@ -84,7 +84,7 @@ void Hud::drawWaypoint(const JobManager& jobs, const Camera3D& camera) const {
     if (!jobs.getWaypoint(&point)) return;
 
     int distance = (int)Vector3Distance(camera.target, point);
-    if (distance < 6) return; // Already there
+    if (distance < 6) return; // you're already there
 
     Vector3 marker = Vector3Add(point, Vector3{ 0.0f, 2.5f, 0.0f });
     Vector3 cameraForward = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
@@ -93,6 +93,7 @@ void Hud::drawWaypoint(const JobManager& jobs, const Camera3D& camera) const {
     Vector2 screen = GetWorldToScreen(marker, camera);
     // Points behind the camera come out mirrored
     if (behind) {
+        // Points behind you come out mirrored, so flip them and pin to the bottom edge
         screen.x = SCREEN_WIDTH - screen.x;
         screen.y = SCREEN_HEIGHT;
     }

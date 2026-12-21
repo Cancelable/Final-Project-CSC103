@@ -4,7 +4,6 @@
 #include "raymath.h"
 
 std::string JobManager::acceptOffer(OfferType offer, User& user, const Map& map) {
-    // Buying works even with a job active
     if (offer == OfferType::BuyEnergyDrink) {
         const int price = 5;
         if (user.getMoney() < price) return "That's $5. Come back when you've got cash. Tony's always hiring.";
@@ -13,7 +12,6 @@ std::string JobManager::acceptOffer(OfferType offer, User& user, const Map& map)
         return "Here you go. Pick it with its number key, then click to drink it.";
     }
 
-    // Only one job at a time
     if (job) return "Finish the job you already have first. (Press J to quit it.)";
 
     if (offer == OfferType::PizzaJob || offer == OfferType::PackageJob) {
@@ -22,7 +20,6 @@ std::string JobManager::acceptOffer(OfferType offer, User& user, const Map& map)
 
     if (offer == OfferType::RangeChallenge) {
         Inventory& inv = user.getInventory();
-        // Lend a pistol if needed
         if (inv.count(ItemType::Pistol) == 0 && !inv.add(ItemType::Pistol, 1)) {
             return "Make some room in your inventory first.";
         }
@@ -31,7 +28,7 @@ std::string JobManager::acceptOffer(OfferType offer, User& user, const Map& map)
         showMessage("GO! Hit 10 targets!");
         return "Hit 10 targets in 30 seconds and the $50 is yours. Click to shoot. Go!";
     }
-    return "..."; // 
+    return "...";
 }
 
 std::string JobManager::startDelivery(OfferType offer, User& user, const Map& map) {
@@ -39,7 +36,7 @@ std::string JobManager::startDelivery(OfferType offer, User& user, const Map& ma
     int stopCount = pizza ? 3 : 1;
     ItemType item = pizza ? ItemType::PizzaBox : ItemType::Package;
 
-    // Pick random, different addresses
+    // Pick fake random addresses
     std::vector<int> doors = map.getDeliveryDoorIndices();
     std::vector<DeliveryJob::Stop> stops;
     for (int i = 0; i < stopCount && !doors.empty(); i++) {
@@ -64,7 +61,7 @@ std::string JobManager::startDelivery(OfferType offer, User& user, const Map& ma
 void JobManager::update(float dt, User& user) {
     if (job) {
         job->update(dt, user, *this);
-        if (job->isFinished()) job.reset(); // Delete finished jobs
+        if (job->isFinished()) job.reset(); // deletes the finished job
     }
     if (messageTime > 0.0f) {
         messageTime -= dt;
@@ -74,7 +71,7 @@ void JobManager::update(float dt, User& user) {
 
 void JobManager::quitJob(User& user) {
     if (!job) return;
-    job->onQuit(user); // Let the job clean up
+    job->onQuit(user);
     job.reset();
     showMessage("Job cancelled.");
 }

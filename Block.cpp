@@ -7,8 +7,8 @@ Block::Block(Vector3 center , Vector3 size , BlockType type , Color color) : cen
 BoundingBox Block::getBoundingBox() const {
     Vector3 half = { size.x / 2.0f , size.y / 2.0f , size.z / 2.0f };
     BoundingBox box;
-    box.min = { center.x - half.x , center.y - half.y , center.z - half.z };
-    box.max = { center.x + half.x , center.y + half.y , center.z + half.z };
+    box.min = { center.x - half.x, center.y - half.y, center.z - half.z };
+    box.max = { center.x + half.x, center.y + half.y, center.z + half.z };
     return box;
 }
 
@@ -22,7 +22,7 @@ bool Block::isSolid() const {
 }
 
 void Block::draw() const {
-    DrawCube( center , size.x , size.y , size.z , color );
+    DrawCube(center, size.x, size.y, size.z, color);
     if (isSolid()) {
         // outline edges
         DrawCubeWires(center , size.x , size.y , size.z , DARKGRAY); 

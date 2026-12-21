@@ -5,36 +5,34 @@
 #include <vector>
 #include "raylib.h"
 
-// A person model and its animations
 struct CharacterModel {
     Model model;
     ModelAnimation* anims = nullptr;
     int animCount = 0;
-    bool ownsAnims = true;
+    bool ownsAnims = true; // false if the animations are shared from assets/animations/
 
     int idle = -1, walk = -1, run = -1, jump = -1;
 
-    float scale = 1.0f;
-    float feetOffset = 0.0f;
+    float scale = 1.0f; // makes the model the same height as the collision box
+    float feetOffset = 0.0f; // lifts/lowers it so its feet touch the ground
 };
 
-// A car model
+// One loaded car model.
 struct CarModel {
     Model model;
-    float scale = 1.0f;
+    float scale = 1.0f; // makes it as long as our car collision box
 };
 
-// Loads each model once; characters and cars point at them
 class ModelLibrary {
 public:
     ModelLibrary() = default;
-    ~ModelLibrary();
+    ~ModelLibrary(); // unloads everything (must happen before CloseWindow)
 
-    // No copies: they would unload the models twice
+    // clean up
     ModelLibrary(const ModelLibrary&) = delete;
     ModelLibrary& operator=(const ModelLibrary&) = delete;
 
-    void loadAll(); // Call after InitWindow
+    void loadAll();
 
     const CharacterModel* getPerson(int index) const;
     const CarModel* getCar(int index) const;
@@ -48,7 +46,7 @@ private:
     void loadCars();
     static std::vector<std::string> listModelFiles(const char* folder);
 
-    // Filled once, so pointers stay valid
+    // only filled once
     std::vector<CharacterModel> people;
     std::vector<CarModel> cars;
 };

@@ -18,7 +18,7 @@ bool Inventory::add(ItemType type, int amount) {
             return true;
         }
     }
-    return false; // Full
+    return false; // inventory full
 }
 
 bool Inventory::remove(ItemType type, int amount) {

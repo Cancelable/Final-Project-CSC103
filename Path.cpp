@@ -32,7 +32,6 @@ const Path::Node *  Path::getStart() const {
     return head;
 }
 
-// Linked lists have no random access, so walk node by node
 const Path::Node* Path::getNode(int index) const {
     const Node* node = head;
     for (int i = 0; i < index && node != nullptr; i++) node = node->next;

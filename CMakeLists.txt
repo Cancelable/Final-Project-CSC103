@@ -18,6 +18,7 @@ add_executable(main
     Block.cpp
     CameraController.cpp
     Character.cpp
+    Collision.cpp
     DialogueManager.cpp
     Hud.cpp
     Inventory.cpp
@@ -32,6 +33,6 @@ add_executable(main
 )
 target_link_libraries(main PRIVATE raylib)
 
-# Copy 3D models to the game folder so they load properly
+# copy the 3d models next to the game so it can find them
 add_custom_command(TARGET main POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:main>/assets)

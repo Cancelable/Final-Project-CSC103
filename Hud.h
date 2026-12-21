@@ -7,7 +7,6 @@
 class User;
 class JobManager;
 
-// 2D overlay: stats, objective, waypoint, inventory, help
 class Hud {
 public:
     void toggleHelp();

@@ -4,8 +4,9 @@
 #include "raymath.h"
 
 namespace {
-const float PERSON_HEIGHT = 1.8f;
-const float CAR_LENGTH = 4.2f;
+
+const float PERSON_HEIGHT = 1.8f; // same as Character's standing height
+const float CAR_LENGTH = 4.2f; // same as Vehicle's collisionbox length
 
 std::string toLower(std::string s) {
     for (char& c : s) c = (char)std::tolower((unsigned char)c);
@@ -13,8 +14,7 @@ std::string toLower(std::string s) {
 }
 
 // Find an animation by keyword, since names differ by pack
-int findAnimation(const ModelAnimation* anims, int count, std::vector<std::string> keywords,
-                  const std::string& avoid = "") {
+int findAnimation(const ModelAnimation* anims, int count, std::vector<std::string> keywords, const std::string& avoid = "") {
     for (const std::string& key : keywords) {
         for (int i = 0; i < count; i++) {
             std::string name = toLower(anims[i].name);
@@ -25,7 +25,7 @@ int findAnimation(const ModelAnimation* anims, int count, std::vector<std::strin
     }
     return -1;
 }
-}
+}// namespace
 
 std::vector<std::string> ModelLibrary::listModelFiles(const char* folder) {
     std::vector<std::string> files;
@@ -33,7 +33,7 @@ std::vector<std::string> ModelLibrary::listModelFiles(const char* folder) {
     FilePathList list = LoadDirectoryFilesEx(folder, ".glb;.gltf", false);
     for (unsigned int i = 0; i < list.count; i++) files.push_back(list.paths[i]);
     UnloadDirectoryFiles(list);
-    std::sort(files.begin(), files.end()); // Same order everywhere
+    std::sort(files.begin(), files.end()); // sort
     return files;
 }
 
@@ -47,28 +47,25 @@ void ModelLibrary::loadPeople() {
     ModelAnimation* sharedAnims = nullptr;
     int sharedCount = 0;
     std::vector<std::string> animFiles = listModelFiles("assets/animations");
-    // Optional shared animations
     if (!animFiles.empty()) sharedAnims = LoadModelAnimations(animFiles[0].c_str(), &sharedCount);
 
     for (const std::string& file : listModelFiles("assets/people")) {
         CharacterModel cm;
         cm.model = LoadModel(file.c_str());
-        // Check the mesh count: raylib 6.0 IsModelValid() rejects animated models
+        // Check the mesh count because raylib 6.0 IsModelValid() rejects animated models
         if (cm.model.meshCount == 0) continue;
 
         cm.anims = LoadModelAnimations(file.c_str(), &cm.animCount);
-        // Use the shared animations if the model has none
         if (cm.animCount == 0 && sharedCount > 0) {
             cm.anims = sharedAnims;
             cm.animCount = sharedCount;
             cm.ownsAnims = false;
         }
 
-        // Print animation names to the console
+        // Print the animation names
         for (int i = 0; i < cm.animCount; i++) {
             TraceLog(LOG_INFO, "MODELS: %s anim %d = %s", GetFileName(file.c_str()), i, cm.anims[i].name);
         }
-        // Match animations by name
         cm.idle = findAnimation(cm.anims, cm.animCount, { "idle", "stand" });
         cm.walk = findAnimation(cm.anims, cm.animCount, { "walk" }, "jump");
         cm.run = findAnimation(cm.anims, cm.animCount, { "run", "jog", "sprint" });
@@ -77,6 +74,7 @@ void ModelLibrary::loadPeople() {
         if (cm.walk == -1) cm.walk = cm.idle;
         if (cm.run == -1) cm.run = cm.walk;
 
+        // Scale to character height, and move it so its lowest point is at the feet
         BoundingBox box = GetModelBoundingBox(cm.model);
         float height = box.max.y - box.min.y;
         // Scale to character height and put the feet on the ground
@@ -86,6 +84,7 @@ void ModelLibrary::loadPeople() {
         people.push_back(cm);
     }
 
+    // clean up
     bool sharedUsed = false;
     for (const CharacterModel& cm : people) if (!cm.ownsAnims) sharedUsed = true;
     if (sharedAnims != nullptr && !sharedUsed) UnloadModelAnimations(sharedAnims, sharedCount);
@@ -131,7 +130,7 @@ ModelLibrary::~ModelLibrary() {
 
 const CharacterModel* ModelLibrary::getPerson(int index) const {
     if (people.empty()) return nullptr;
-    return &people[index % people.size()]; // Wraps around
+    return &people[index % people.size()];
 }
 
 const CarModel* ModelLibrary::getCar(int index) const {

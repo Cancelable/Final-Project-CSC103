@@ -4,21 +4,21 @@
 #include "raylib.h"
 #include "Globals.h"
 
+// 3d box w properties
 class Block {
-    public:
-        // 0 ,0 is middle btw (putting this so u can see)
-        Block(Vector3 center , Vector3 size , BlockType type , Color color);
+public:
+    // 0, 0 is middle / center
+    Block(Vector3 center , Vector3 size , BlockType type , Color color);
+    BoundingBox getBoundingBox() const;
+    BlockType getType() const;
+    bool isSolid() const;
+    void draw() const;
 
-        BoundingBox getBoundingBox() const;
-        BlockType getType() const;
-        bool isSolid() const;
-        void draw() const;
-
-    private:
-        Vector3 center;
-        Vector3 size;
-        BlockType type;
-        Color color;
+private:
+    Vector3 center;
+    Vector3 size;
+    BlockType type;
+    Color color;
 };
 
 #endif // BLOCK_H

@@ -12,20 +12,17 @@ Character::Character(Vector3 position, Color color)
       grounded(true), hitCeiling(false), blockedX(false), blockedZ(false) {}
 
 void Character::setLook(const CharacterModel* model, Color newTint) {
-    // Change model + reset anim
     look = model;
     tint = newTint;
     animIndex = -1;
 }
 
 void Character::updateAnimation(float dt, float horizontalSpeed) {
-    // Not playing aniomation
     if (look == nullptr || look->animCount == 0) return;
 
+    // animation speed
     int wanted = look->idle;
     float playRate = 1.0f;
-
-    // Pick anim based on movement
     if (!grounded && look->jump != -1) {
         wanted = look->jump;
     } else if (horizontalSpeed > 6.5f) {
@@ -35,10 +32,9 @@ void Character::updateAnimation(float dt, float horizontalSpeed) {
         wanted = look->walk;
         playRate = Clamp(horizontalSpeed / 4.0f, 0.5f, 1.5f);
     }
-
     if (wanted < 0) return;
 
-    // Reset frames when anim is different
+    // restart ts
     if (wanted != animIndex) {
         animIndex = wanted;
         animFrame = 0.0f;
@@ -47,25 +43,21 @@ void Character::updateAnimation(float dt, float horizontalSpeed) {
     // Move to next anim frame
     float frames = (float)look->anims[animIndex].keyframeCount;
     animFrame += 60.0f * playRate * dt;
-
-    // Jump plays once, others loop
     if (animIndex == look->jump) {
-        animFrame = fminf(animFrame, frames - 1.0f);
+        animFrame = fminf(animFrame, frames - 1.0f); // jump plays once and holds
     } else {
-        animFrame = fmodf(animFrame, frames);
+        animFrame = fmodf(animFrame, frames); // everything else loops
     }
 }
 
 void Character::draw() const {
-    // Draw 3D model if we have 1
     if (look != nullptr) {
         if (animIndex >= 0) UpdateModelAnimation(look->model, look->anims[animIndex], animFrame);
 
+        // sliding scales down ur height
         float s = look->scale;
-        float squash = height / 1.8f; // Make model shorter when crouching/sliding
+        float squash = height / 1.8f;
         Vector3 drawPos = { position.x, position.y + look->feetOffset * squash, position.z };
-
-        // Draw model w/ correct rotation + size
         DrawModelEx(look->model, drawPos, { 0.0f, 1.0f, 0.0f },
                     heading * RAD2DEG + ModelLibrary::PERSON_YAW_OFFSET, { s, s * squash, s }, tint);
         return;
@@ -141,16 +133,16 @@ void Character::moveWithCollision(Vector3 delta , const Map & map) {
     BoundingBox hit;
     if (map.findSolidCollision(feetBox, &hit)) {
         if (delta.y <= 0.0f) {
-            position.y = hit.max.y; // Land on top of the block
+            position.y = hit.max.y; // on top of the block
             grounded = true;
         }
         else {
-            position.y = hit.min.y - height - 0.001f; // Stop just under the ceiling
+            position.y = hit.min.y - height - 0.001f; // hit cieling
             hitCeiling = true;
         }
     }
 
-    // The ground is a flat plane at y = 0
+    // hit ground
     if (position.y <= 0.0f) {
         position.y = 0.0f;
         grounded = true;
@@ -159,7 +151,6 @@ void Character::moveWithCollision(Vector3 delta , const Map & map) {
 
 bool Character::fitsAtHeight(float testHeight, const Map& map) const {
     BoundingBox box = getBoundingBox();
-    // Test a taller box at the same position
     box.max.y = position.y + testHeight;
     return !map.collidesWithSolid(box);
 }

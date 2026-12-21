@@ -3,6 +3,7 @@
 
 #include "raylib.h"
 #include "Path.h"
+#include "Collision.h"
 
 class Map;
 struct CarModel;
@@ -18,7 +19,7 @@ class Vehicle {
         // Traffic cars take a route and a starting point on it
         Vehicle(Vector3 position, float heading, Color color, const Path* aiPath = nullptr, int startNode = 0);
 
-        void update(float dt , const Map & map);
+        void update(float dt, const Map& map);
         void draw() const;
 
         void setInput(DriveInput newInput);
@@ -28,13 +29,13 @@ class Vehicle {
         Vector3 getPosition() const;
         float getHeading() const;
         float getSpeed() const;
-        BoundingBox getBoundingBox() const;
-// Use a 3D model instead of boxes
-void setLook(const CarModel* model);
+            BoundingBox getBoundingBox() const;
+        // Use a 3D model instead of boxes
+        void setLook(const CarModel* model);
 
-private:
-    const CarModel* look = nullptr; // Car model from ModelLibrary
-        DriveInput computeAIInput(const Map& map); // Traffic driver
+    private:
+        const CarModel* look = nullptr;
+        DriveInput computeAIInput(const Map& map);
 
         Vector3 position;
         float heading; // radians
@@ -44,18 +45,18 @@ private:
 
         DriveInput input;
         bool playerControlled;
-        const Path *  aiPath;
-        const Path::Node *  aiTarget;
+        const Path* aiPath;
+        const Path::Node* aiTarget;
 
-        // PID but not rlly
+        // tuning values
         float maxSpeed;
         float maxReverseSpeed;
         float acceleration;
         float brakeStrength;
         float drag;
         float turnRate;
-        bool arcadeReverseSteering; // True: A backs up to the right
-        float cruiseSpeed; // AI speed on straight roads
+        bool arcadeReverseSteering;
+        float cruiseSpeed;
 };
 
 #endif // VEHICLE_H
