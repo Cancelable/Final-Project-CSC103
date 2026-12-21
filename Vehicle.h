@@ -29,7 +29,7 @@ class Vehicle {
         Vector3 getPosition() const;
         float getHeading() const;
         float getSpeed() const;
-            BoundingBox getBoundingBox() const;
+        OrientedBox getFootprint() const; // had ts wrong method name
         // Use a 3D model instead of boxes
         void setLook(const CarModel* model);
 
